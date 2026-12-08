@@ -483,3 +483,8 @@ $RECYCLE.BIN/
 
 # Lab 07 generated reports
 data/
+
+# SQLite database files
+*.db
+*.db-shm
+*.db-wal
