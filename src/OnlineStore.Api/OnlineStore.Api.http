@@ -1,0 +1,61 @@
+﻿@host = http://localhost:5252
+
+### 1. Перевірка OpenAPI документації (Очікуємо 200 OK)
+GET {{host}}/openapi/v1.json
+Accept: application/json
+
+### 2. Створення нового замовлення (Очікуємо 201 Created)
+# @name createOrder
+POST {{host}}/orders
+Content-Type: application/json
+
+{
+  "customerId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "customerName": "Даніл Коломієць",
+  "customerEmail": "danil@example.com",
+  "city": "Полтава",
+  "street": "вул. Соборності",
+  "building": "15",
+  "postalCode": "36000",
+  "items": [
+    {
+      "productId": "11111111-1111-1111-1111-111111111111",
+      "productName": "Механічна клавіатура",
+      "unitPrice": 3200.00,
+      "quantity": 1
+    }
+  ]
+}
+
+### Зберігаємо ID створеного замовлення
+@orderId = {{createOrder.response.body.$.id}}
+
+### 3. Отримання списку всіх замовлень (Очікуємо 200 OK)
+GET {{host}}/orders
+
+### 4. Отримання замовлення за ID (Очікуємо 200 OK)
+GET {{host}}/orders/{{orderId}}
+
+### 5. Оплата замовлення (Очікуємо 200 OK)
+POST {{host}}/orders/{{orderId}}/pay
+Content-Type: application/json
+
+{
+  "paymentMethod": "Card",
+  "cardNumber": "4441-1111-2222-3333"
+}
+
+### 6. Повторна оплата того самого замовлення (Невдалий запит — Очікуємо 409 Conflict)
+POST {{host}}/orders/{{orderId}}/pay
+Content-Type: application/json
+
+{
+  "paymentMethod": "Card",
+  "cardNumber": "4441-1111-2222-3333"
+}
+
+### 7. Запит неіснуючого замовлення (Невдалий запит — Очікуємо 404 Not Found)
+GET {{host}}/orders/00000000-0000-0000-0000-000000000000
+
+### 8. Додаткове завдання: фільтрація списку за статусом Paid (Очікуємо 200 OK)
+GET {{host}}/orders?status=Paid
